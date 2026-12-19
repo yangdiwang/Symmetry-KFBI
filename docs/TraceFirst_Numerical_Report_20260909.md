@@ -1,5 +1,7 @@
 # Trace-first C++ 数值报告（2026-09-09）
 
+归档说明（2026-10-31）：原三维算例目录已从当前工作区移除。本文涉及的历史脚本、配置和原始结果链接固定到 `8049552` 提交；历史数值记录不代表当前工作区的新运行结果。
+
 ## 1. 结论与证据范围
 
 本轮默认方案 `trace / extended / event-mode all / grid-lines on` 已完成旋转圆环的 Neumann、Dirichlet 两类问题，网格为 N=32、64。四组 GMRES 均收敛，几何准备均无未认证候选边，也无解析标签核验不一致。
@@ -17,11 +19,11 @@
 
 | 记录 | 用途 | 状态 |
 |---|---|---|
-| [默认 all-event，N32/64](../tests/cases/trace_first_3d/results/all32_64_final_20260909/summary.json) | 本报告主结果 | 两层进程退出码 0，无超时，四组 GMRES 收敛 |
-| [本地 Python 事件规则，N32](../tests/cases/trace_first_3d/results/python32_cache_v2_20260909/summary.json) | Python 配置对照，含缓存 A/B | 已完成 |
-| [本地 Python 事件规则，N64](../tests/cases/trace_first_3d/results/python64_certfix_20260909/summary.json) | 修复后的完整 N64 对照 | 已完成 |
-| [默认 all-event，N64，整线关闭](../tests/cases/trace_first_3d/results/all64_edges_final_20260909/summary.json) | 独立逐边求交对照 | 已完成 |
-| [Python 包内历史记录](../tests/cases/trace_first_3d/python_reference_rotate.json) | 用户提供代码包中的既有基准 | `from_archive=true`，并非本轮重新运行 Python |
+| [默认 all-event，N32/64](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/all32_64_final_20260909/summary.json) | 本报告主结果 | 两层进程退出码 0，无超时，四组 GMRES 收敛 |
+| [本地 Python 事件规则，N32](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/python32_cache_v2_20260909/summary.json) | Python 配置对照，含缓存 A/B | 已完成 |
+| [本地 Python 事件规则，N64](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/python64_certfix_20260909/summary.json) | 修复后的完整 N64 对照 | 已完成 |
+| [默认 all-event，N64，整线关闭](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/all64_edges_final_20260909/summary.json) | 独立逐边求交对照 | 已完成 |
+| [Python 包内历史记录](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/python_reference_rotate.json) | 用户提供代码包中的既有基准 | `from_archive=true`，并非本轮重新运行 Python |
 
 主 summary 与四个对应 `N32/N64/{neumann,dirichlet}/result.json` 已逐字段核对一致；summary 额外增加的 `observed_order` 是由两个网格层的域内最大误差计算出的派生值。
 
@@ -29,7 +31,7 @@
 
 本次对象是**圆环 torus，不是空心直圆柱**：大半径 0.46、小半径 0.18；16 张精确有理双二次 NURBS patch，每张 3×3 控制点。几何没有升成双三次；独立密度空间才是非有理双三次 B 样条。刚体变换为 `Rz(13°) Ry(-11°) Rx(17°)`，无平移。网格为 `[-1,1]^3`，`h=2/N`。
 
-方程为调和制造解的 Laplace 问题。值、梯度和高阶 jump jet 解析计算；Neumann 未知密度为值跳跃，Dirichlet 未知密度为法向导跳跃。二者按 `c=cp+Zy` 进行仿射分解，当前圆环的 `cp=0`。未知密度不通过样本拟合获得。完整公式和代码索引见 [实现说明](TraceFirst_Implementation_20260909.md) 与 [算例配置](../tests/cases/trace_first_3d/results/all32_64_final_20260909/case.json)。
+方程为调和制造解的 Laplace 问题。值、梯度和高阶 jump jet 解析计算；Neumann 未知密度为值跳跃，Dirichlet 未知密度为法向导跳跃。二者按 `c=cp+Zy` 进行仿射分解，当前圆环的 `cp=0`。未知密度不通过样本拟合获得。完整公式和代码索引见 [实现说明](TraceFirst_Implementation_20260909.md) 与 [算例配置](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/all32_64_final_20260909/case.json)。
 
 Restrict 为 Neumann Q27-cover3、Dirichlet Q64-cover4；均使用 3+3 法向样本及 extended tubular P2，Spread 使用 P3。GMRES 相对容差 `2e-10`，restart=100，最多 1000 次内迭代。运行器对子进程设置 `OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=1`；没有采集足以支持跨平台性能归一化的硬件、负载与频率记录。
 
@@ -141,7 +143,7 @@ Neumann 常跳跃探针 `J0=1,J1=0` 的内部指示函数误差为 N32 `2.025934
 
 ### 5.1 默认整线复用的实际工作量
 
-数据来自主运行 [N32 geometry.json](../tests/cases/trace_first_3d/results/all32_64_final_20260909/N32/geometry.json) 与 [N64 geometry.json](../tests/cases/trace_first_3d/results/all32_64_final_20260909/N64/geometry.json)。
+数据来自主运行 [N32 geometry.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/all32_64_final_20260909/N32/geometry.json) 与 [N64 geometry.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/all32_64_final_20260909/N64/geometry.json)。
 
 | 指标 | N=32 | N=64 |
 |---|---:|---:|
@@ -164,7 +166,7 @@ Neumann 常跳跃探针 `J0=1,J1=0` 的内部指示函数误差为 N32 `2.025934
 
 ### 5.2 关闭整线复用的 N64 对照
 
-关闭复用的 [N64 几何记录](../tests/cases/trace_first_3d/results/all64_edges_final_20260909/N64/geometry.json) 和 [完整结果](../tests/cases/trace_first_3d/results/all64_edges_final_20260909/summary.json) 均已完成。其 N/D 域内与密度误差、GMRES 次数、真实投影残差、完整外迹及最大误差坐标与默认 N64 记录一致。
+关闭复用的 [N64 几何记录](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/all64_edges_final_20260909/N64/geometry.json) 和 [完整结果](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/all64_edges_final_20260909/summary.json) 均已完成。其 N/D 域内与密度误差、GMRES 次数、真实投影残差、完整外迹及最大误差坐标与默认 N64 记录一致。
 
 | 指标 | 整线 on | 整线 off |
 |---|---:|---:|
@@ -186,11 +188,11 @@ Neumann 常跳跃探针 `J0=1,J1=0` 的内部指示函数误差为 N32 `2.025934
 
 本次记录中几何求交累计时间下降约 2.86 倍，但整层总时间反而是 on 更长。两次运行的非几何阶段也明显波动，不能据此宣称“整线版本整体快了若干倍”，也不能把总时间反向差异当成算法工作量变大。可确定的是几何查询、细分和 Newton 工作量下降、数值输出保持一致；稳定的端到端加速比需要在受控负载下重复测量，本轮未做这种性能统计。
 
-另有较早的 [N32 逐边几何记录](../tests/cases/trace_first_3d/results/all32_edges_20260909/N32/geometry.json)：3614 次直接查询、1244 个事件、0 未认证边；它支持 N32 查询数对照，但不作为本报告主力 N32/64 收敛阶的数据源。
+另有较早的 [N32 逐边几何记录](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/all32_edges_20260909/N32/geometry.json)：3614 次直接查询、1244 个事件、0 未认证边；它支持 N32 查询数对照，但不作为本报告主力 N32/64 收敛阶的数据源。
 
 ### 5.3 原先 N64 为什么中止
 
-修复前并不是已找到的 4928 个事件未认证，而是 4 条最终证实无交点的候选边仍被标成 `unresolved`，触发“所有候选边必须具有完整认证根集”的安全守卫。原始诊断保留在 [四条未认证边清单](../tests/cases/trace_first_3d/results/python64_diagnostics_20260909/N64/uncertified_edges.txt) 和 [中止日志](../tests/cases/trace_first_3d/results/python64_diagnostics_20260909/N64_stderr.log)。这些边的诊断 `near_tangent=false`，因此不能把这次失败简单归结为“已经确认的相切交点”。
+修复前并不是已找到的 4928 个事件未认证，而是 4 条最终证实无交点的候选边仍被标成 `unresolved`，触发“所有候选边必须具有完整认证根集”的安全守卫。原始诊断保留在 [四条未认证边清单](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/python64_diagnostics_20260909/N64/uncertified_edges.txt) 和 [中止日志](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/python64_diagnostics_20260909/N64_stderr.log)。这些边的诊断 `near_tangent=false`，因此不能把这次失败简单归结为“已经确认的相切交点”。
 
 原控制流在最近点迭代未收敛时直接退出，未继续尝试原本已有的独立分离证书。修复允许无 `box_root` 的盒子在最近点失败后仍尝试带接触容差和 roundoff 保护的正权有理 Bézier 控制凸包分离检查；只有整套检查成立才认证无根，否则仍保持 `unresolved`。它不借助端点标签猜测无根，不删除已找到的根，也未放宽容差或提高全局预算。
 
@@ -200,7 +202,7 @@ Neumann 常跳跃探针 `J0=1,J1=0` 的内部指示函数误差为 N32 `2.025934
 
 ### 6.1 固定算子缓存 A/B
 
-[N32 Python 规则 A/B 记录](../tests/cases/trace_first_3d/results/python32_cache_v2_20260909/summary.json) 中，Neumann 与 Dirichlet 均为 `cache_comparison_checked=true`，按访问构造和复用构造的固定算子最大差异 `cached_reference_max_error=0`。这是本地缓存等价性检查，不是“所有 C++ 与 Python 矩阵逐项相等”的证明。
+[N32 Python 规则 A/B 记录](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/python32_cache_v2_20260909/summary.json) 中，Neumann 与 Dirichlet 均为 `cache_comparison_checked=true`，按访问构造和复用构造的固定算子最大差异 `cached_reference_max_error=0`。这是本地缓存等价性检查，不是“所有 C++ 与 Python 矩阵逐项相等”的证明。
 
 主力最终运行没有再次执行 A/B：其 `cache_comparison_checked=false`，数值字段 0 只是默认值，不应当作该次重新验证的结果。A/B 在 N32 的额外耗时分别为 N `4.434006 s`、D `17.978583 s`，已包含于那次各 BVP 总时间。
 
@@ -289,7 +291,7 @@ N64 的 on/off 结果在误差、DOF、GMRES 和大部分算子评价计数上�
 
 该 CTest 子进程启动问题尚未定位到具体缺失入口。已检查无可执行文件旁冲突 DLL，并核查相关工具链依赖导入；未删除或替换机器运行库。不能将上述状态写成“八项 CTest 全通过”。
 
-最终源码重新链接后，以下 **11 个测试程序已全部直接运行通过**。逐项日志保存在 [validation_final_20260909](../tests/cases/trace_first_3d/results/validation_final_20260909/)：
+最终源码重新链接后，以下 **11 个测试程序已全部直接运行通过**。逐项日志保存在 [validation_final_20260909](https://github.com/yangdiwang/Symmetry-KFBI/tree/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/validation_final_20260909/)：
 
 1. `extended_tubular_cauchy_3d_test`
 2. `python_torus_density_layout_3d_test`
@@ -303,7 +305,7 @@ N64 的 on/off 结果在误差、DOF、GMRES 和大部分算子评价计数上�
 10. `nurbs_polar_intersection_3d_test`
 11. `grid_edge_event_3d_test`
 
-新增 replay 中的双根反向强断言也已验证，[原始日志](../tests/cases/trace_first_3d/results/validation_final_20260909/nurbs_torus_empty_edge_replay_3d_test.log) 记录 `NEIGHBOR_PROBE complete=true roots=2 transverse=2 unresolved=0` 及 `NEIGHBOR_REVERSE_MATCH=true`。这更新的是直接测试结果，不表示此前 CTest 启动异常已经修复。
+新增 replay 中的双根反向强断言也已验证，[原始日志](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/validation_final_20260909/nurbs_torus_empty_edge_replay_3d_test.log) 记录 `NEIGHBOR_PROBE complete=true roots=2 transverse=2 unresolved=0` 及 `NEIGHBOR_REVERSE_MATCH=true`。这更新的是直接测试结果，不表示此前 CTest 启动异常已经修复。
 
 本轮没有完成、也不由现有结果隐含完成的事项：
 

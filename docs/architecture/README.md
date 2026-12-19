@@ -4,8 +4,7 @@
 随着算例路线和诊断能力增加，程序入口、测试程序与共享 helper 曾混放在 `apps/`；这次
 整理按功能拆分路径和构建组织，并增加可独立控制的构建选项与 CTest 注册，不改变数值
 算法行为。已有 CMake target 名称、生成的可执行文件名和 C++ namespace 保留历史名称，
-便于继续使用现有命令、结果目录和研究记录。逐文件迁移关系见
-[file-moves.tsv](file-moves.tsv)。
+便于继续使用现有命令、结果目录和研究记录。历史路径迁移表保留在 Git 历史中。
 
 ## 目录职责
 
@@ -17,11 +16,12 @@
 | `apps/laplace/2d/`、`apps/laplace/3d/` | Laplace 方程的二维、三维算例和求解入口。构建后的程序仍位于 `build/apps/`；多配置生成器在其下增加 `Release/`、`Debug/` 等配置目录。 |
 | `apps/transmission/` | 传输问题及中心扰动入口。 |
 | `apps/shape_optimization/` | 形状优化入口。 |
+| `apps/geometry/`、[`examples/industrial_nurbs/`](../../examples/industrial_nurbs/README.md) | 工业 NURBS 模型的导出程序、几何检查和独立构建入口。模型实现在 `src/geometry/`，渲染脚本为 `scripts/render_industrial_nurbs.py`。 |
 | `benchmarks/2d/`、`benchmarks/3d/` | 性能、收敛和数据复用基准。 |
 | `tests/` | 按 `cauchy`、`density`、`diagnostics`、`geometry`、`solvers`、`topology`、`trace` 分组的回归测试。CMake 注册的测试可统一交给 CTest 运行。 |
 | `scripts/validation/` | 验证矩阵运行、结果合并、报告生成和审计脚本。 |
 | `scripts/visualization/` | 读取 `output/` 结果并生成图形的 Python 脚本。 |
-| `docs/architecture/` | 布局说明与机器可读的文件迁移索引。 |
+| `docs/architecture/` | 当前目录职责与构建开关说明。 |
 | `output/` | 运行时生成的数据；不作为源码提交。 |
 
 `src/support/` 解决的是仓库内部多个程序共用实现的问题。它与 `kfbim_core` 分开，避免把
@@ -77,4 +77,4 @@ python scripts/visualization/visualize_shape_opt_2d.py output/shape_opt_transmis
 已安装 PowerShell 7 时，也可将 `powershell` 换成 `pwsh`。
 
 程序 target 名称和 `build/apps/` 下的运行路径保持不变；脚本自身的位置已经迁入
-`scripts/`。需要查找旧路径对应的新位置时，以 [file-moves.tsv](file-moves.tsv) 为准。
+`scripts/`。当前路径以上述目录职责表为准。

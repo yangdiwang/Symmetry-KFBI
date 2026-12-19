@@ -1,5 +1,7 @@
 # Trace93：新包算法对齐与代码设计说明
 
+归档说明（2026-10-31）：原三维算例目录已从当前工作区移除。本文涉及的历史脚本、配置和原始结果链接固定到 `8049552` 提交；历史数值记录不代表当前工作区的新运行结果。
+
 日期：2026-09-09。本文记录实现设计与代码对应关系，不作为本轮本地测试或数值收敛已经通过的证明。
 参考包为 `KFBI3D-TracePointFirst-93-SourceAndSummary-20260909.zip`。
 重点是圆柱、L 柱、U 柱的 Python 分析空间、仿射约束和 event-owner 修正中心策略。
@@ -15,7 +17,7 @@
 | 多项式 | [trace93_resource_3d.cpp](../src/support/trace/trace93_resource_3d.cpp)；`Trace93PolynomialCatalog3D` | 原始系数直接生成 P3/P2，分析坐标评价与缓存 |
 | 装配 | 同上；`build_trace93_bvp_operators_3d` | 固定 Spread、Restrict 和已知项 |
 | 求解 | [trace93_study_3d.cpp](../apps/laplace/3d/trace93_study_3d.cpp)；`solve_case` | 仿射右端、投影、GMRES、真实残差与误差输出 |
-| 批量运行 | [run_trace93.ps1](../tests/cases/trace_first_3d/run_trace93.ps1) | 统一参数、独立目录、限时、日志、档案对照 |
+| 历史批量运行 | [run_trace93.ps1](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/run_trace93.ps1) | 已移出工作区；保留历史运行与档案对照流程的索引 |
 
 源码中的 `Trace93DensityLayout3D::traces[].u/v` 是 analysis 参数。
 `RestrictResourceAnchor3D::u/v` 则是 native NURBS 参数；这两类数据不能混用。
@@ -207,13 +209,19 @@ Restrict 对错侧访问采用最靠近网格点的开放事件；没有开放�
 
 ## 10. 统一运行、档案与验证状态
 
-新目标为 `kfbi_trace93_study_3d`；统一脚本默认三种几何、N32/64、rotate、两种 BVP、trace/python93。
-运行入口：`./tests/cases/trace_first_3d/run_trace93.ps1 -Geometries cylinder,l,u -Levels 32,64`。
-可用 `-Policy event`、`-EventMode all`、`-GridLines off` 和 `-CompareCache` 做单因素对照。
-脚本使用独立进程和唯一结果目录，保留 stdout/stderr、每 BVP result 与汇总 summary，不覆盖已有结果。
-旧 `kfbi_trace_first_study_3d` 和 [run.ps1](../tests/cases/trace_first_3d/run.ps1) 仍用于旧 torus 方案。
+当前目标为 `kfbi_trace93_study_3d`，直接按单个几何、网格和独立结果目录运行，例如：
 
-[python_reference_trace93.json](../tests/cases/trace_first_3d/python_reference_trace93.json) 保存包内 72 条记录。
+```bash
+./build/apps/kfbi_trace93_study_3d --geometry l --N 32 --bvp both \
+  --transform rotate --policy trace --event-mode python93 --output output/trace93_l_N32
+```
+
+几何可选 `cylinder`、`l`、`u`，网格可选 32/64/128。可用 `--policy event`、`--event-mode all`、
+`--grid-lines off` 和 `--compare-cache` 做单因素对照。每个几何与网格使用独立输出目录。
+历史批量运行脚本和参考档案已移出当前工作区，相关链接固定到 Git 历史版本。
+旧圆环方案继续使用 `kfbi_trace_first_study_3d`，命令见 [Trace-first 实现说明](TraceFirst_Implementation_20260909.md)。
+
+[python_reference_trace93.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/python_reference_trace93.json) 保存包内 72 条记录。
 来源是压缩包 `results/fresh_run_manifest.json`，不是本地重新运行 Python：3 几何×2 BVP×4 变换×3 网格。
 网格为 32/64/128，四变换为 rotate、translate、rotate_same_translate、rotate_translate。
 包内没有完整 fresh_runs 目录；不能声称已获得全部原始矩阵、详细日志或独立验证点数据。

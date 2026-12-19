@@ -1,5 +1,7 @@
 # Trace93 数值与验证报告：阶段性记录
 
+归档说明（2026-10-31）：原三维算例目录已从当前工作区移除。本文涉及的历史脚本、配置和原始结果链接固定到 `8049552` 提交；历史数值记录不代表当前工作区的新运行结果。
+
 日期：2026-09-09。本文只收录已经完成并确认的验证与 L 柱 N32 Neumann/Dirichlet 求解。
 本轮已按用户要求结束：其他 PDE 未完成或未运行；不把脚本已启动、单测通过或包内记录写成本地求解成功。
 算法与代码索引见 [Trace93 算法对齐说明](Trace93_Algorithm_Alignment_20260909.md)。
@@ -18,11 +20,11 @@ N 用 Q27-cover3，D 用 Q64-cover4，Spread P3、Restrict P2，3+3 法向采样
 
 本地直接证据：
 
-- [L32 Neumann result.json](../tests/cases/trace_first_3d/results/trace93_rotate_32_64_20260909/l_rotate_N32/neumann/result.json)。
-- [L32 Dirichlet result.json](../tests/cases/trace_first_3d/results/trace93_rotate_32_64_20260909/l_rotate_N32/dirichlet/result.json)。
-- [L32 geometry.json](../tests/cases/trace_first_3d/results/trace93_rotate_32_64_20260909/l_rotate_N32/geometry.json)。
-- [Python 档案对照](../tests/cases/trace_first_3d/python_reference_trace93.json)。
-- [统一运行脚本](../tests/cases/trace_first_3d/run_trace93.ps1)。
+- [L32 Neumann result.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/trace93_rotate_32_64_20260909/l_rotate_N32/neumann/result.json)。
+- [L32 Dirichlet result.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/trace93_rotate_32_64_20260909/l_rotate_N32/dirichlet/result.json)。
+- [L32 geometry.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/trace93_rotate_32_64_20260909/l_rotate_N32/geometry.json)。
+- [Python 档案对照](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/python_reference_trace93.json)。
+- [统一运行脚本](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/run_trace93.ps1)。
 
 结果目录为 `tests/cases/trace_first_3d/results/trace93_rotate_32_64_20260909/`。
 本报告在收到完成通知后补录 L32 Dirichlet，未轮询其他求解结果；后续按实际完成的 JSON 另行补录。
@@ -62,7 +64,7 @@ N 用 Q27-cover3，D 用 Q64-cover4，Spread P3、Restrict P2，3+3 法向采样
 ### 2.1 额外六项原生网格几何检查
 
 统一验证方随后完成的六项 geometry-only 运行均退出码 0，结果保存在
-[geometry_checks_rotate_20260909](../tests/cases/trace_first_3d/results/geometry_checks_rotate_20260909/)。
+[geometry_checks_rotate_20260909](https://github.com/yangdiwang/Symmetry-KFBI/tree/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/geometry_checks_rotate_20260909/)。
 六项均有 `label_mismatches=0`、`uncertified_edges=0`、`correction_support_ready=true`。
 
 | 几何 | N | 认证事件数 | 独立运行的 shared_geometry_seconds |

@@ -6,9 +6,9 @@
 
 代码基线：`275368eada4b23d35e8dd256ee86e21e63c49ac7`。文中代码位置以此提交为准，实施时以函数名定位。
 
-配套文件：[代码设计与实施规范](KFBI3D_Native_Endpoint_Code_Design_20260907.md)。
+配套文件：[代码设计与实施规范](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/docs/KFBI3D_Native_Endpoint_Code_Design_20260907.md)。
 
-历史设计快照：本文“待实施”等表述描述设计编写时的状态；当前第一阶段实现、验证与尚未支持范围见[实现说明](KFBI3D_Native_Endpoint_Implementation_20260907.md)，测试原始输出见[验证记录](KFBI3D_Native_Endpoint_Validation_20260907.md)。
+历史设计快照：本文“待实施”等表述描述设计编写时的状态；当前第一阶段实现、验证与尚未支持范围见[实现说明](KFBI3D_Native_Endpoint_Implementation_20260907.md)，测试原始输出见[验证记录](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/docs/KFBI3D_Native_Endpoint_Validation_20260907.md)。
 
 ## 1. 设计结论与边界
 
@@ -41,7 +41,7 @@
 
 ## 2. 事实依据与问题定位
 
-原始运行记录见 [当前主力方案空心圆柱复测报告](KFBI3D_Cylinder_Current_Baseline_Retest_20260907.md)。三例均在 all-event restrict 预处理自然异常退出，未进入 GMRES；没有本轮 PDE 误差或收敛阶。
+原始运行记录见 [当前主力方案空心圆柱复测报告](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/docs/KFBI3D_Cylinder_Current_Baseline_Retest_20260907.md)。三例均在 all-event restrict 预处理自然异常退出，未进入 GMRES；没有本轮 PDE 误差或收敛阶。
 
 | 算例 | center / grid node | 原生端点 patch / (u,v) | 现有错误 | 理想圆柱参考的根分布 |
 |---|---|---|---|---|
@@ -390,6 +390,6 @@ s_{\mathrm{needed}}=m^*-m_{\mathrm{open}}.
 5. 接入现有开段状态机、条件端点 correction 和路径缓存；旧入口保留作兼容/显式对照，不自动回退。
 6. 几何回归、Q27/Q64 再现、原配置 PDE 验收依次完成后，才将新路线设为主力。
 
-步骤 2–5 是配套变更，不能仅修改入口并删除失败检查就上线。完整字段、函数签名、文件拆分、诊断与测试挂载见 [代码设计文件](KFBI3D_Native_Endpoint_Code_Design_20260907.md)。
+步骤 2–5 是配套变更，不能仅修改入口并删除失败检查就上线。完整字段、函数签名、文件拆分、诊断与测试挂载见 [代码设计文件](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/docs/KFBI3D_Native_Endpoint_Code_Design_20260907.md)。
 
 本次文档交付不修改求解代码、不引入多精度依赖、不运行 PDE，也不执行提交或推送。

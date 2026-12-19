@@ -209,7 +209,7 @@ $env:KFBIM_3D_SUPPORT_PATH = 'legacy'
 
 ## 10. 实际验证结果
 
-以下检查已于 2026-09-07 执行。环境为 `build-3d`、Release、MinGW GCC 16.1.0，启用 MPFR。完整路径测试输出见[验证日志](KFBI3D_Native_Endpoint_Validation_20260907.md)。
+以下检查已于 2026-09-07 执行。环境为 `build-3d`、Release、MinGW GCC 16.1.0，启用 MPFR。完整路径测试输出见[验证日志](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/docs/KFBI3D_Native_Endpoint_Validation_20260907.md)。
 
 精确几何基础层：
 

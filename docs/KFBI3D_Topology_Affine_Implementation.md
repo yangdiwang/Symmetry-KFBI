@@ -1,7 +1,7 @@
 # KFBI3D topology-affine implementation status
 
 This document records the C++ implementation derived from
-`KFBI3D_Codex_Implementation_Spec.md`. It describes what is present in the
+[历史实施规范](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/docs/KFBI3D_Codex_Implementation_Spec.md). It describes what is present in the
 repository, the boundary between the new route and shared legacy code, and
 the implementation state through 2026-09-04. Numerical claims are limited to
 the verification records explicitly identified below. The topology-affine

@@ -1,5 +1,7 @@
 # Trace-first C++ 实现说明（2026-09-09）
 
+归档说明（2026-10-31）：原三维算例目录已从当前工作区移除。本文涉及的历史脚本、配置和原始结果链接固定到 `8049552` 提交；历史数值记录不代表当前工作区的新运行结果。
+
 本文说明本轮新增代码的结构、数学接口和适用边界，不包含本地数值结果，也不把新增测试文件等同于测试已经通过。实际误差、GMRES、耗时和验收状态应查对应运行目录中的记录及单独的数值报告。
 
 本轮增加独立研究入口 `kfbi_trace_first_study_3d`，用于对照提供的 Python 最新圆环基准；没有替换原有多几何主程序，也没有把圆环专用的约束构造推广为通用 C0 特征棱边/vertex 算法。
@@ -10,7 +12,7 @@
 
 - [trace_first_study_3d.cpp](../apps/laplace/3d/trace_first_study_3d.cpp)：选项、几何准备、N/D 仿射求解、诊断与 JSON 输出。
 - [trace_first_case_3d.cpp](../src/support/geometry/trace_first_case_3d.cpp)：`make_trace_first_python_torus_case_3d()`、制造解、刚体变换和密度加密级别。
-- [python_torus.json](../tests/cases/trace_first_3d/python_torus.json)：算例配置说明。
+- [python_torus.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/python_torus.json)：算例配置说明。
 
 当前对照对象是大半径 `R=0.46`、小半径 `r=0.18` 的圆环，使用 4×4 共 16 张精确有理 **双二次 NURBS**，每张 3×3 控制点。这里不是双三次几何，也没有实施几何升阶或改变控制网；三次的是独立的密度 B 样条空间。既有其他算例的几何表示没有因此改变。
 
@@ -228,7 +230,7 @@ Neumann 使用 Q27-cover3，Dirichlet 使用 Q64-cover4。每侧三个样本共�
 
 实施状态：四条空候选边与邻近双根控制回归已验证。在默认 `2h` 几何细分尺度、分离证书深度 6 下，四条边均返回 `certified_empty=true`、`unresolved=0`，各自的 `closest_point_failures=1` 仍如实保留；这表明消除的是无根认证的控制流障碍，并非把最近点迭代失败改写成成功。邻近控制边通过完整 BVH 候选查询，仍返回完整的两个横截根，参数为 `0.2802921791890603` 和 `0.70691717680697819`，没有被新路径误删。`nurbs_polar_intersection_3d_test` 与 `grid_edge_event_3d_test` 均已直接运行通过。
 
-完整 N=64 的 Python 对照配置（`rotate / trace / extended / event-mode python`）现已完成端到端回归：进程退出码为 0，Neumann 与 Dirichlet 的 GMRES 均达到所设容差。实际记录见 [summary.json](../tests/cases/trace_first_3d/results/python64_certfix_20260909/summary.json)；[geometry.json](../tests/cases/trace_first_3d/results/python64_certfix_20260909/N64/geometry.json) 确认标签不一致数及未认证边数均为 0、4928 个横截事件全部认证、2396 条整线查询全部被接受，且没有 targeted retry。由此确认本配置的几何准备阻断已解除，具体误差、迭代和耗时以该运行目录及单独数值报告为准。
+完整 N=64 的 Python 对照配置（`rotate / trace / extended / event-mode python`）现已完成端到端回归：进程退出码为 0，Neumann 与 Dirichlet 的 GMRES 均达到所设容差。实际记录见 [summary.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/python64_certfix_20260909/summary.json)；[geometry.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/results/python64_certfix_20260909/N64/geometry.json) 确认标签不一致数及未认证边数均为 0、4928 个横截事件全部认证、2396 条整线查询全部被接受，且没有 targeted retry。由此确认本配置的几何准备阻断已解除，具体误差、迭代和耗时以该运行目录及单独数值报告为准。
 
 这一结果不等同于所有局部 tubular 投影或 Restrict 支撑路径均已认证；相应诊断仍按第 4、6 节解释。默认 `event-mode all` 的 N=32/64 最终计算及 N=64 整线开关对照现也已完成；具体误差、两网格观测阶、迭代、耗时与最终 11 项直接测试记录见 [数值报告](TraceFirst_Numerical_Report_20260909.md)。本节不把这些特定配置的结果扩展为所有几何或所有网格的收敛保证。
 
@@ -263,22 +265,18 @@ Neumann 在 GMRES 前以完整 C0 carrier 的常数系数测试 \(J_0=1,J_1=0\)�
 
 ### 6.3 文件与命令
 
-[run.ps1](../tests/cases/trace_first_3d/run.ps1) 可按指定级别顺序运行；它不是常驻任务。示例仅说明入口，不表示这些运行已经完成：
+当前直接调用 C++ 入口，并为每个网格设置独立输出目录。示例仅说明入口，不表示这些运行已经完成：
 
-```powershell
-& ./tests/cases/trace_first_3d/run.ps1 `
-  -Levels @(32,64) -Bvp both -Transform rotate -Policy trace `
-  -Chart extended -EventMode all -GridLines on
+```bash
+./build/apps/kfbi_trace_first_study_3d --N 32 --bvp both --transform rotate \
+  --policy trace --chart extended --event-mode all --grid-lines on \
+  --output output/trace_first_N32
 ```
 
-以上命令在 PowerShell 会话中执行。若从其他宿主启动独立 PowerShell 进程，需另行正确传递数组参数，不能假设 `-File ... -Levels 32,64` 与原生 PowerShell 数组等价。
+N64 可另行设置 `--N 64 --output output/trace_first_N64`。多配置构建需在程序路径中加入 `Release/`，Windows 程序带 `.exe` 后缀。
 
-[python_reference_rotate.json](../tests/cases/trace_first_3d/python_reference_rotate.json) 保存包内四例既有记录，明确标注 `from_archive=true` 和 `geometry_cache_hit=true`。包内几何目录是热缓存，不能与本地冷启动直接计算“整体加速比”。
+[python_reference_rotate.json](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/python_reference_rotate.json) 保存包内四例既有记录，明确标注 `from_archive=true` 和 `geometry_cache_hit=true`。包内几何目录是热缓存，不能与本地冷启动直接计算“整体加速比”。
 
-[compare_runs.ps1](../tests/cases/trace_first_3d/compare_runs.ps1) 只读现有运行结果，输出误差比与迭代次数差，并提示配置差异；不会自动重算或修改结果：
-
-```powershell
-& ./tests/cases/trace_first_3d/compare_runs.ps1 -InputPath <已有运行目录>
-```
+历史 [run.ps1](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/run.ps1) 与 [compare_runs.ps1](https://github.com/yangdiwang/Symmetry-KFBI/blob/80495520e53ea14c16bacd88d6be1aa310111c09/tests/cases/trace_first_3d/compare_runs.ps1) 已移出当前工作区；链接保留其原有批量运行与只读结果比较流程，供查阅历史版本。
 
 新增单元测试涉及 tubular Cauchy、精确插结/圆环密度布局、trace catalog 及整线复用等模块。实际编译、测试、数值运行及收敛阶结论以运行日志和单独报告为准；本文件不预先宣称通过，也不承诺所有几何二阶收敛。

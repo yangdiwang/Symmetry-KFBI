@@ -17,6 +17,12 @@
 python/*.png
 *.csv
 /output/
+# Local experiment outputs and preserved working files.
+/o/
+/exports/
+/review_py/
+/tmp_*/
+/.local-archive/
 __pycache__/
 *.py[cod]
 .venv/

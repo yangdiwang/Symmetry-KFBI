@@ -6,7 +6,7 @@
 
 namespace kfbim::app3d {
 
-// Mirrors tests/cases/trace_first_3d/python_torus.json. Opt-in, not the legacy torus.
+// Python-compatible torus benchmark; opt-in and distinct from the legacy torus.
 struct TraceFirstHarmonicJet3D {
     double value = 0.0;
     Eigen::Vector3d gradient = Eigen::Vector3d::Zero();

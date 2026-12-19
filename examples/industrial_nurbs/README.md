@@ -1,6 +1,6 @@
 # 四个工业零件风格的原生 NURBS 算例：细化版
 
-这四个算例在 C++ 内部直接建立控制点、权重、节点向量和面片连接。细化版增加了真实零件常见的台阶、圆孔、倒角、圆角、颈部和立体叶片。构造不读取 STEP、IGES、STL 或其他外部几何文件。它们表示封闭实体的**边界曲面**，可继续用于 KFBI 几何接口开发；本次没有运行这些域上的 PDE 求解或收敛实验。第一版展示结果保留在 `output/industrial_nurbs_v1/`。
+这四个算例在 C++ 中直接建立控制点、权重、节点向量和面片连接，构造台阶、圆孔、倒角、圆角、颈部和立体叶片。模型表示封闭实体的**边界曲面**，无需读取 STEP、IGES 或 STL 文件。以下验证仅涵盖几何构造，尚未在这些域上验证 PDE 求解和收敛性。
 
 ![四个细化后的原生 NURBS 模型](previews/overview.png)
 
@@ -49,36 +49,36 @@ const auto outward_normal = sample.du.cross(sample.dv).normalized();
 
 ## 编译、检查和展示
 
-可通过独立的 Eigen-only 工程生成同一套原生几何，无需为展示额外构建 CGAL 和 PDE 求解器：
+独立工程需要 CMake 3.20+、C++17 编译器和 Eigen 3.4。以下命令均从仓库根目录运行。如果 CMake 找不到 Eigen，可在配置时用 `-DEigen3_DIR=...` 指向包含 `Eigen3Config.cmake` 的目录。
 
-```text
-cmake -S examples/industrial_nurbs -B build-industrial-nurbs -DEigen3_DIR=<Eigen3Config.cmake所在目录>
-cmake --build build-industrial-nurbs --config Release
-ctest --test-dir build-industrial-nurbs -C Release --output-on-failure
+使用 Ninja 等单配置生成器时，按以下步骤编译、测试并导出模型。
+
+```bash
+cmake -S examples/industrial_nurbs -B build-industrial-nurbs -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-industrial-nurbs --parallel 2
+ctest --test-dir build-industrial-nurbs --output-on-failure
+./build-industrial-nurbs/industrial_nurbs_gallery_3d --samples 24
 ```
 
-在 Windows 多配置生成器中：
+使用 Windows 上的 Visual Studio 多配置生成器时，程序位于 `Release/` 子目录。
 
 ```powershell
+cmake -S examples/industrial_nurbs -B build-industrial-nurbs
+cmake --build build-industrial-nurbs --config Release --parallel 2
+ctest --test-dir build-industrial-nurbs -C Release --output-on-failure
 & ./build-industrial-nurbs/Release/industrial_nurbs_gallery_3d.exe --samples 24
+```
+
+主工程默认也提供 `industrial_nurbs_gallery_3d` 和 `industrial_nurbs_models_3d_test` 目标。使用任一方式导出模型后，运行以下命令生成 PNG 预览和交互页面。
+
+```bash
+python -m pip install -r requirements.txt
 python scripts/render_industrial_nurbs.py
-```
-
-在单配置生成器中，可执行文件位于 `build-industrial-nurbs/`，配置时增加 `-DCMAKE_BUILD_TYPE=Release`。渲染脚本需要 NumPy 和 Matplotlib。标准主工程启用 `KFBIM_BUILD_3D` 时也提供 `industrial_nurbs_gallery_3d` 和 `industrial_nurbs_models_3d_test` 目标。
-
-本机已验证的配置命令为：
-
-```powershell
-cmake -S examples/industrial_nurbs -B build-industrial-nurbs -G 'Visual Studio 15 2017 Win64' '-DEigen3_DIR=E:/Code/vs_code/KFBI-Corner/build/_deps/eigen3-build'
-cmake --build build-industrial-nurbs --config Release --parallel 1
-ctest --test-dir build-industrial-nurbs -C Release --output-on-failure
-& ./build-industrial-nurbs/Release/industrial_nurbs_gallery_3d.exe --samples 24
-& ./experiments/latest_u0906/deps/venv/Scripts/python.exe scripts/render_industrial_nurbs.py
 ```
 
 `output/industrial_nurbs/models.json` 是 C++ 求值器生成的展示与检查结果，含控制网、权重、节点、接缝和采样点；它不是几何构造的输入。PNG 和 HTML 只对这些实际曲面采样点进行三角化显示，求解器中的表示仍为 NURBS。展示三角形和曲面参数网格不是 KFBI 的笛卡尔计算网格。
 
-`overview.png` 和四张独立 PNG 已生成并检查。`interactive.html` 是包含旋转、缩放、面片接缝和采样网格开关的独立 WebGL 2 页面；嵌入的数据和 JavaScript 语法已检查，但本次自动浏览器的 URL 安全策略阻止了本地页面访问，因此其浏览器运行效果尚未验证。
+在 `output/industrial_nurbs/` 下可查看 `overview.png` 和四张单独的 PNG。用支持 WebGL 2 的浏览器打开同目录的 `interactive.html`，可旋转、缩放模型，并切换面片接缝和采样网格的显示。
 
 ## 本次实测结果
 
