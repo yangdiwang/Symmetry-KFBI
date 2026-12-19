@@ -34,24 +34,6 @@ struct LocalPoly3D {
     Eigen::VectorXd coeffs;  // length = num_monomials(poly_max_degree(order), 3)
 };
 
-// ---------------------------------------------------------------------------
-// Stokes: velocity and pressure have separate polynomial degrees.
-// velocity: poly_max_degree(order)
-// pressure: poly_max_degree(order) - 1   (one degree lower for inf-sup stability)
-// ---------------------------------------------------------------------------
-
-struct StokesLocalPoly2D {
-    Eigen::Vector2d  center;
-    Eigen::MatrixX2d vel_coeffs;   // num_monomials(poly_max_degree(order),   2) x 2
-    Eigen::VectorXd  pres_coeffs;  // num_monomials(poly_max_degree(order)-1, 2)
-};
-
-struct StokesLocalPoly3D {
-    Eigen::Vector3d  center;
-    Eigen::MatrixX3d vel_coeffs;   // num_monomials(poly_max_degree(order),   3) x 3
-    Eigen::VectorXd  pres_coeffs;  // num_monomials(poly_max_degree(order)-1, 3)
-};
-
 inline double local_poly_factorial(int n) {
     double result = 1.0;
     for (int i = 2; i <= n; ++i)

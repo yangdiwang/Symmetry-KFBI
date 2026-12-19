@@ -1,5 +1,6 @@
 #include "src/geometry/grid_pair_3d.hpp"
 #include "src/geometry/nurbs_cartesian_domain_3d.hpp"
+#include "src/local_cauchy/edge_patch_laplacian_3d.hpp"
 #include "src/transfer/laplace_grid_edge_event_correction_3d.hpp"
 
 #include <array>
@@ -454,6 +455,100 @@ void test_multi_event_corrections_preserve_ids_and_reverse_signs()
             "same-label double roots are retained and telescope by sign");
 }
 
+void test_anisotropic_cartesian_event_directions()
+{
+    const CartesianGrid3D grid(
+        {0.0, 0.0, 0.0}, {0.125, 0.25, 0.5}, {6, 5, 4},
+        DofLayout3D::Node);
+    const int first = grid.index(2, 2, 2);
+    const std::array<int, 3> second{{
+        grid.index(3, 2, 2), grid.index(2, 3, 2), grid.index(2, 2, 3)}};
+    const std::array<double, 3> weights{{64.0, 16.0, 4.0}};
+    for (int axis = 0; axis < 3; ++axis) {
+        GridEdgeEvent3D event = build({crossing(0.5, 1)}, true).front();
+        event.id = {first, second[axis], axis};
+        const auto a = grid.coord(first);
+        const auto b = grid.coord(second[axis]);
+        event.point = {0.5 * (a[0] + b[0]),
+                       0.5 * (a[1] + b[1]),
+                       0.5 * (a[2] + b[2])};
+        const auto ops = native_grid_edge_event_correction_ops_3d(grid, event);
+        require(ops.size() == 2 && ops[0].neighbor_slot == 2 * axis + 1
+                    && ops[1].neighbor_slot == 2 * axis,
+                "ijk steps preserve positive and negative Cartesian directions");
+        require_close(ops[0].stencil_weight, weights[axis],
+                      "anisotropic forward correction uses its axis spacing");
+        require_close(ops[1].stencil_weight, weights[axis],
+                      "anisotropic reverse correction uses its axis spacing");
+        require(ops[0].side_delta == 1 && ops[1].side_delta == -1
+                    && ops[0].grid_edge_event == event.id
+                    && ops[1].grid_edge_event == event.id,
+                "axis selection preserves physical event signs and identity");
+    }
+
+    for (const int invalid : {grid.index(3, 3, 2), grid.index(4, 2, 2)}) {
+        GridEdgeEvent3D event = build({crossing(0.5, 1)}, true).front();
+        event.id = {first, invalid, 0};
+        bool threw = false;
+        try {
+            (void)native_grid_edge_event_correction_ops_3d(grid, event);
+        } catch (const std::logic_error&) {
+            threw = true;
+        }
+        require(threw, "diagonal and multi-cell segments are not stencil edges");
+    }
+    GridEdgeEvent3D boundary = build({crossing(0.5, 1)}, true).front();
+    boundary.id = {grid.index(0, 2, 2), grid.index(1, 2, 2), 0};
+    require(native_grid_edge_event_correction_ops_3d(grid, boundary).empty(),
+            "outer Dirichlet boundary edges receive no interface correction");
+}
+
+void test_anisotropic_edge_patch_laplacian()
+{
+    const CartesianGrid3D grid(
+        {-1.0, -1.0, -1.0}, {0.2, 0.25, 0.1}, {10, 8, 20},
+        DofLayout3D::Node);
+    kfbim::geometry3d::EdgePatch3D patch;
+    patch.start = {0.0, 0.0, -0.8};
+    patch.end = {0.0, 0.0, 0.8};
+    patch.tangent = Eigen::Vector3d::UnitZ();
+    patch.length = 1.6;
+    patch.radius = 0.55;
+    Eigen::VectorXi labels = Eigen::VectorXi::Ones(grid.num_dofs());
+    // A = s^2 rho^2 cos(2 psi) = s^2 (x^2-y^2), so -Delta A = -2(x^2-y^2).
+    const auto strength = [](double s, int) { return s * s; };
+    const kfbim::EdgePatchSingularLaplacian3D op(
+        grid, patch, {}, {2.0}, strength, labels);
+    const auto interior = op.evaluate(grid.index(6, 5, 10));
+    require(interior.method == kfbim::EdgePatchLaplacianMethod3D::SevenPointStencil
+                && std::abs(interior.minus_laplacian - 0.045) < 1.0e-11,
+            "anisotropic seven-point stencil reproduces the manufactured field");
+
+    // At (0.4,0.25,0), the +x and +y stencil samples leave the artificial cylinder.
+    const double cutoff_value = -0.195 + 4.76 - 0.9216;
+    const auto cutoff = op.evaluate(grid.index(7, 5, 10));
+    require(cutoff.artificial_boundary_neighbors == 2
+                && std::abs(cutoff.minus_laplacian - cutoff_value) < 1.0e-11,
+            "cylinder cutoff contributions retain their x and y weights");
+    const auto exterior = op.evaluate(grid.index(8, 4, 10));
+    require(exterior.method
+                == kfbim::EdgePatchLaplacianMethod3D::ArtificialExteriorEvent
+                && exterior.artificial_boundary_neighbors == 1
+                && std::abs(exterior.minus_laplacian + 2.56) < 1.0e-11,
+            "outside-cylinder event retains the directed x correction");
+
+    labels[grid.index(6, 5, 10)] = 0;
+    const kfbim::EdgePatchSingularLaplacian3D crossing_op(
+        grid, patch, {}, {2.0}, strength, labels);
+    const auto physical = crossing_op.evaluate(grid.index(7, 5, 10));
+    require(physical.method
+                == kfbim::EdgePatchLaplacianMethod3D::AnalyticPhysicalInterface
+                && physical.physical_interface_neighbors == 1
+                && physical.artificial_boundary_neighbors == 2
+                && std::abs(physical.minus_laplacian - cutoff_value) < 1.0e-11,
+            "physical-interface continuation preserves artificial cutoff events");
+}
+
 void test_uncertified_event_correction_throws()
 {
     const CartesianGrid3D grid(
@@ -551,6 +646,8 @@ int main()
         test_feature_orientation_uses_component_containment();
         test_close_feature_probes_stay_between_neighboring_events();
         test_multi_event_corrections_preserve_ids_and_reverse_signs();
+        test_anisotropic_cartesian_event_directions();
+        test_anisotropic_edge_patch_laplacian();
         test_uncertified_event_correction_throws();
         test_unmerged_coincident_feature_owners_fail_closed();
         test_native_owner_center_selection_respects_g1_sheets();

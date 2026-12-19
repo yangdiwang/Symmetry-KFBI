@@ -249,37 +249,4 @@ public:
     virtual const GridPair3D& grid_pair() const = 0;
 };
 
-// ---------------------------------------------------------------------------
-// Stokes Spread: correction accumulated separately into each velocity and
-// pressure sub-grid RHS (ux, uy, p in 2D; ux, uy, uz, p in 3D).
-// Each rhs_* is sized to the DOF count of the corresponding MACGrid sub-grid.
-// ---------------------------------------------------------------------------
-
-class IStokesSpread2D {
-public:
-    virtual ~IStokesSpread2D() = default;
-
-    virtual std::vector<StokesLocalPoly2D> apply(
-        const std::vector<StokesJumpData2D>& jumps,
-        Eigen::VectorXd&                     rhs_ux,
-        Eigen::VectorXd&                     rhs_uy,
-        Eigen::VectorXd&                     rhs_p) const = 0;
-
-    virtual const GridPair2D& grid_pair() const = 0;
-};
-
-class IStokesSpread3D {
-public:
-    virtual ~IStokesSpread3D() = default;
-
-    virtual std::vector<StokesLocalPoly3D> apply(
-        const std::vector<StokesJumpData3D>& jumps,
-        Eigen::VectorXd&                     rhs_ux,
-        Eigen::VectorXd&                     rhs_uy,
-        Eigen::VectorXd&                     rhs_uz,
-        Eigen::VectorXd&                     rhs_p) const = 0;
-
-    virtual const GridPair3D& grid_pair() const = 0;
-};
-
 } // namespace kfbim

@@ -2626,9 +2626,11 @@ StudyResult run_one(
                     const int phase =
                         solver.grid_pair().domain_label(node) > 0
                             ? 1 : 0;
-                    const std::array<int, 4> neighbors =
-                        grid.neighbors(node);
-                    for (const int neighbor : neighbors) {
+                    for (int slot = 0; slot < 4; ++slot) {
+                        const int step = (slot % 2 == 0) ? -1 : 1;
+                        const int neighbor = grid.index(
+                            i + (slot < 2 ? step : 0),
+                            j + (slot >= 2 ? step : 0));
                         const int neighbor_phase =
                             solver.grid_pair().domain_label(neighbor) > 0
                                 ? 1 : 0;
@@ -2966,13 +2968,11 @@ StudyResult run_one(
             for (int j = 1; j < grid_dims[1] - 1; ++j) {
                 for (int i = 1; i < grid_dims[0] - 1; ++i) {
                     const int node = grid.index(i, j);
-                    const std::array<int, 4> neighbors =
-                        grid.neighbors(node);
                     discrete_laplacian[node] =
-                        (analytic_piecewise_grid[neighbors[0]]
-                         + analytic_piecewise_grid[neighbors[1]]
-                         + analytic_piecewise_grid[neighbors[2]]
-                         + analytic_piecewise_grid[neighbors[3]]
+                        (analytic_piecewise_grid[grid.index(i - 1, j)]
+                         + analytic_piecewise_grid[grid.index(i + 1, j)]
+                         + analytic_piecewise_grid[grid.index(i, j - 1)]
+                         + analytic_piecewise_grid[grid.index(i, j + 1)]
                          - 4.0 * analytic_piecewise_grid[node])
                         * inv_h2;
                     const int phase =
@@ -2981,7 +2981,11 @@ StudyResult run_one(
                     double smooth_branch_laplacian = 0.0;
                     if (phase == 1) {
                         double neighbor_sum = 0.0;
-                        for (const int neighbor : neighbors) {
+                        for (int slot = 0; slot < 4; ++slot) {
+                            const int step = (slot % 2 == 0) ? -1 : 1;
+                            const int neighbor = grid.index(
+                                i + (slot < 2 ? step : 0),
+                                j + (slot >= 2 ? step : 0));
                             const std::array<double, 2> coordinate =
                                 grid.coord(neighbor);
                             neighbor_sum +=
@@ -3003,7 +3007,11 @@ StudyResult run_one(
                             (neighbor_sum - 4.0 * center_value) * inv_h2;
                     }
                     bool irregular = false;
-                    for (const int neighbor : neighbors) {
+                    for (int slot = 0; slot < 4; ++slot) {
+                        const int step = (slot % 2 == 0) ? -1 : 1;
+                        const int neighbor = grid.index(
+                            i + (slot < 2 ? step : 0),
+                            j + (slot >= 2 ? step : 0));
                         const int neighbor_phase =
                             solver.grid_pair().domain_label(neighbor) > 0
                                 ? 1 : 0;
@@ -3460,7 +3468,11 @@ StudyResult run_one(
                         const bool discrete_inside =
                             solver.grid_pair().domain_label(node) > 0;
                         bool irregular = false;
-                        for (const int neighbor : grid.neighbors(node)) {
+                        for (int slot = 0; slot < 4; ++slot) {
+                            const int step = (slot % 2 == 0) ? -1 : 1;
+                            const int neighbor = grid.index(
+                                i + (slot < 2 ? step : 0),
+                                j + (slot >= 2 ? step : 0));
                             irregular = irregular
                                 || (solver.grid_pair().domain_label(neighbor)
                                         > 0)

@@ -20,3 +20,6 @@ The zFFT sources used by the KFBI bulk solver are included under
 `third_party/zfft`. The source headers identify Han Zhou as the creator. No
 separate license file was present alongside the imported zFFT snapshot; users
 who redistribute it should confirm the applicable terms with its author.
+
+The bundled zFFT copy retains scalar Poisson/Helmholtz functionality; unused
+staggered velocity/pressure routines have been removed.

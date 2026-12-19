@@ -1003,11 +1003,16 @@ LaplaceSpreadResult2D LaplacePanelSpread2D::apply(
             continue;
 
         const int side_n = side_from_label(grid_pair_.domain_label(n));
-        const auto neighbors = grid.neighbors(n);
-
+        const auto center_ij = kfbim::structured_grid::index_2d(grid, n);
         for (int slot = 0; slot < 4; ++slot) {
-            const int nb = neighbors[slot];
-            if (nb < 0 || is_outer_boundary_node(grid, nb))
+            const int step = (slot % 2 == 0) ? -1 : 1;
+            const kfbim::structured_grid::Index2D sample_ij{
+                center_ij.i + (slot / 2 == 0 ? step : 0),
+                center_ij.j + (slot / 2 == 1 ? step : 0)};
+            if (!kfbim::structured_grid::is_valid_index(grid, sample_ij))
+                continue;
+            const int nb = grid.index(sample_ij.i, sample_ij.j);
+            if (is_outer_boundary_node(grid, nb))
                 continue;
 
             const int side_nb = side_from_label(grid_pair_.domain_label(nb));

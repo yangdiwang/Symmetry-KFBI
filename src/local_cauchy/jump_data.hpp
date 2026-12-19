@@ -64,23 +64,4 @@ struct LaplaceJumpData3D {
     Eigen::VectorXd rhs_derivs;
 };
 
-// ---------------------------------------------------------------------------
-// Stokes jump data
-// ---------------------------------------------------------------------------
-
-struct StokesJumpData2D {
-    Eigen::Vector2d u_jump;        // [u] velocity jump
-    Eigen::Vector2d traction_jump; // [σ(u,p)·n] full traction jump (viscous + pressure)
-    // rhs_derivs.row(i) = jump of the i-th Cartesian partial derivative of body force f
-    // rows = num_monomials(rhs_max_degree(method_order), 2)
-    Eigen::MatrixX2d rhs_derivs;
-};
-
-struct StokesJumpData3D {
-    Eigen::Vector3d  u_jump;
-    Eigen::Vector3d  traction_jump;
-    // rows = num_monomials(rhs_max_degree(method_order), 3)
-    Eigen::MatrixX3d rhs_derivs;
-};
-
 } // namespace kfbim

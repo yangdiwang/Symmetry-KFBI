@@ -53,8 +53,11 @@ inline std::vector<int> iim_irregular_nodes(
         int i = n % nx, j = n / nx;
         if (i == 0 || i == nx-1 || j == 0 || j == ny-1) continue;
         int ln = domain_labels[n];
-        for (int nb : grid.neighbors(n)) {
-            if (nb < 0) continue;
+        for (int slot = 0; slot < 4; ++slot) {
+            const int step = (slot % 2 == 0) ? -1 : 1;
+            const int nb = grid.index(
+                i + (slot < 2 ? step : 0),
+                j + (slot >= 2 ? step : 0));
             int inb = nb % nx, jnb = nb / nx;
             if (inb == 0 || inb == nx-1 || jnb == 0 || jnb == ny-1) continue;
             if (domain_labels[nb] != ln) { result.push_back(n); break; }
@@ -90,8 +93,11 @@ inline Eigen::VectorXd iim_correct_rhs(
         int i = n % nx, j = n / nx;
         if (i == 0 || i == nx-1 || j == 0 || j == ny-1) continue;
         int ln = domain_labels[n];
-        for (int nb : grid.neighbors(n)) {
-            if (nb < 0) continue;
+        for (int slot = 0; slot < 4; ++slot) {
+            const int step = (slot % 2 == 0) ? -1 : 1;
+            const int nb = grid.index(
+                i + (slot < 2 ? step : 0),
+                j + (slot >= 2 ? step : 0));
             int inb = nb % nx, jnb = nb / nx;
             // Skip box-boundary neighbors: their value is 0 by Dirichlet BC,
             // which the solver enforces directly — no interface crossing there.
@@ -151,8 +157,11 @@ inline Eigen::VectorXd iim_correct_rhs_taylor(
         int i = n % nx, j = n / nx;
         if (i == 0 || i == nx-1 || j == 0 || j == ny-1) continue;
         int ln = domain_labels[n];
-        for (int nb : grid.neighbors(n)) {
-            if (nb < 0) continue;
+        for (int slot = 0; slot < 4; ++slot) {
+            const int step = (slot % 2 == 0) ? -1 : 1;
+            const int nb = grid.index(
+                i + (slot < 2 ? step : 0),
+                j + (slot >= 2 ? step : 0));
             int inb = nb % nx, jnb = nb / nx;
             if (inb == 0 || inb == nx-1 || jnb == 0 || jnb == ny-1) continue;
             int lnb = domain_labels[nb];

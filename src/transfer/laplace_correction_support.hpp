@@ -116,10 +116,16 @@ inline LaplaceCorrectionSupport2D build_laplace_correction_support_2d(
         const int side_n =
             laplace_correction_support_detail::side_from_label(
                 grid_pair.domain_label(n));
-        const auto neighbors = grid.neighbors(n);
+        const auto center_ij = kfbim::structured_grid::index_2d(grid, n);
         for (int slot = 0; slot < 4; ++slot) {
-            const int nb = neighbors[slot];
-            if (nb < 0 || structured_grid::is_boundary_node(grid, nb))
+            const int step = (slot % 2 == 0) ? -1 : 1;
+            const kfbim::structured_grid::Index2D sample_ij{
+                center_ij.i + (slot / 2 == 0 ? step : 0),
+                center_ij.j + (slot / 2 == 1 ? step : 0)};
+            if (!kfbim::structured_grid::is_valid_index(grid, sample_ij))
+                continue;
+            const int nb = grid.index(sample_ij.i, sample_ij.j);
+            if (structured_grid::is_boundary_node(grid, nb))
                 continue;
 
             const int side_nb =
@@ -241,10 +247,17 @@ inline LaplaceCorrectionSupport3D build_laplace_correction_support_3d(
         const int side_n =
             laplace_correction_support_detail::side_from_label(
                 grid_pair.domain_label(n));
-        const auto neighbors = grid.neighbors(n);
+        const auto center_ijk = kfbim::structured_grid::index_3d(grid, n);
         for (int slot = 0; slot < 6; ++slot) {
-            const int nb = neighbors[slot];
-            if (nb < 0 || structured_grid::is_boundary_node(grid, nb))
+            const int step = (slot % 2 == 0) ? -1 : 1;
+            const kfbim::structured_grid::Index3D sample_ijk{
+                center_ijk.i + (slot / 2 == 0 ? step : 0),
+                center_ijk.j + (slot / 2 == 1 ? step : 0),
+                center_ijk.k + (slot / 2 == 2 ? step : 0)};
+            if (!kfbim::structured_grid::is_valid_index(grid, sample_ijk))
+                continue;
+            const int nb = grid.index(sample_ijk.i, sample_ijk.j, sample_ijk.k);
+            if (structured_grid::is_boundary_node(grid, nb))
                 continue;
 
             const int side_nb =

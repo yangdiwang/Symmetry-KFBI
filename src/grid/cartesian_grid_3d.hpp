@@ -23,7 +23,6 @@ public:
     // ICartesianGrid3D interface (used by BulkSolver and above)
     int                   num_dofs()         const override;
     std::array<double, 3> coord(int idx)     const override;
-    std::array<int, 6>    neighbors(int idx) const override;
 
     // structured access — available only on uniform grids (used by stencil builders
     // and LocalCauchySolver, which need (i,j,k) layout knowledge)

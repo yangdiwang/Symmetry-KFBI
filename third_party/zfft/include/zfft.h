@@ -19,10 +19,6 @@
 #define ZFFT_TWO  2
 #define ZFFT_FOUR 4
 
-#define ZFFT_MAC_E1 1
-#define ZFFT_MAC_E2 2
-#define ZFFT_MAC_E3 3
-#define ZFFT_MAC_C  4
 
 typedef std::complex<double> Complex;
 
@@ -86,12 +82,6 @@ extern void FastDiffusionSolver3d0(TensorXd &unknown, double eta, int bc, int or
 // Pure FFT/DST/DCT variant
 extern void FastDiffusionSolver2d(MatrixXd &unknown, double eta, int bc, int order);
 extern void FastDiffusionSolver3d(TensorXd &unknown, double eta, int bc, int order);
-
-// MAC-staggered variants (for Stokes)
-extern void FastDiffusionSolver2d_HDVN(MatrixXd &unknown, double eta, int ord);
-extern void FastDiffusionSolver2d_c(MatrixXd&, double, int, int, int);
-extern void FastDiffusionSolver2d_e1(MatrixXd&, double, int, int, int);
-extern void FastDiffusionSolver2d_e2(MatrixXd&, double, int, int, int);
 
 } // namespace zfft
 

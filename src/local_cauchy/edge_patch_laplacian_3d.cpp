@@ -1,4 +1,5 @@
 #include "edge_patch_laplacian_3d.hpp"
+#include "../grid/structured_grid_ops.hpp"
 
 #include <algorithm>
 #include <array>
@@ -429,10 +430,11 @@ double EdgePatchSingularLaplacian3D::strength_second_difference(
 }
 
 double EdgePatchSingularLaplacian3D::analytic_minus_laplacian(
-    const Eigen::Vector3d& center,
-    const std::array<int, 6>& neighbors,
+    int center_node,
     int& artificial_boundary_neighbors) const
 {
+    const Eigen::Vector3d center = point(center_node);
+    const auto ijk = structured_grid::index_3d(grid_, center_node);
     const geometry3d::EdgePatchCoordinates3D coordinates =
         geometry3d::edge_patch_coordinates_3d(patch_, center);
     const Eigen::Vector3d radial = center - coordinates.axis_point;
@@ -455,12 +457,17 @@ double EdgePatchSingularLaplacian3D::analytic_minus_laplacian(
     // discrete event relative to that untruncated analytic core.
     const auto spacing = grid_.spacing();
     for (int direction = 0; direction < 6; ++direction) {
-        const Eigen::Vector3d neighbor = point(neighbors[direction]);
+        const int axis = direction / 2;
+        const int step = (direction % 2 == 0) ? -1 : 1;
+        const int sample = grid_.index(
+            ijk.i + (axis == 0 ? step : 0),
+            ijk.j + (axis == 1 ? step : 0),
+            ijk.k + (axis == 2 ? step : 0));
+        const Eigen::Vector3d neighbor = point(sample);
         if (in_geometric_patch(neighbor))
             continue;
         const geometry3d::EdgePatchCoordinates3D neighbor_coordinates =
             geometry3d::edge_patch_coordinates_3d(patch_, neighbor);
-        const int axis = direction / 2;
         const double h = spacing[static_cast<std::size_t>(axis)];
         result += untruncated_field_value(neighbor, true) / (h * h);
         ++artificial_boundary_neighbors;
@@ -469,35 +476,45 @@ double EdgePatchSingularLaplacian3D::analytic_minus_laplacian(
 }
 
 double EdgePatchSingularLaplacian3D::seven_point_minus_laplacian(
-    int center,
-    const std::array<int, 6>& neighbors) const
+    int center) const
 {
+    const auto ijk = structured_grid::index_3d(grid_, center);
     const auto spacing = grid_.spacing();
     const double center_value = field_value(center);
     double result = 0.0;
     for (int axis = 0; axis < 3; ++axis) {
         const double h = spacing[static_cast<std::size_t>(axis)];
+        const int lower = grid_.index(
+            ijk.i - (axis == 0), ijk.j - (axis == 1), ijk.k - (axis == 2));
+        const int upper = grid_.index(
+            ijk.i + (axis == 0), ijk.j + (axis == 1), ijk.k + (axis == 2));
         result += (2.0 * center_value
-                   - field_value(neighbors[2 * axis])
-                   - field_value(neighbors[2 * axis + 1]))
+                   - field_value(lower)
+                   - field_value(upper))
                 / (h * h);
     }
     return result;
 }
 
 EdgePatchLaplacianResult3D EdgePatchSingularLaplacian3D::exterior_event(
-    int center,
-    const std::array<int, 6>& neighbors) const
+    int center) const
 {
     EdgePatchLaplacianResult3D result;
     if (physical_domain_labels_[center] != options_.active_domain_label)
         return result;
 
     const auto spacing = grid_.spacing();
+    const auto ijk = structured_grid::index_3d(grid_, center);
     for (int direction = 0; direction < 6; ++direction) {
-        const int neighbor = neighbors[direction];
-        if (neighbor < 0)
+        const int axis = direction / 2;
+        const int step = (direction % 2 == 0) ? -1 : 1;
+        const structured_grid::Index3D sample{
+            ijk.i + (axis == 0 ? step : 0),
+            ijk.j + (axis == 1 ? step : 0),
+            ijk.k + (axis == 2 ? step : 0)};
+        if (!structured_grid::is_valid_index(grid_, sample))
             continue;
+        const int neighbor = grid_.index(sample.i, sample.j, sample.k);
         // Artificial-cylinder events are formed only within one physical
         // side. A neighbor across the physical interface belongs to the EIP
         // jump/analytic treatment instead.
@@ -508,7 +525,6 @@ EdgePatchLaplacianResult3D EdgePatchSingularLaplacian3D::exterior_event(
         if (!in_geometric_patch(point(neighbor)))
             continue;
 
-        const int axis = direction / 2;
         const double h = spacing[static_cast<std::size_t>(axis)];
         result.minus_laplacian -= field_value(neighbor) / (h * h);
         ++result.artificial_boundary_neighbors;
@@ -530,15 +546,22 @@ EdgePatchLaplacianResult3D EdgePatchSingularLaplacian3D::evaluate(
         return result;
     }
 
-    const std::array<int, 6> neighbors = grid_.neighbors(grid_node);
     if (!in_geometric_patch(center_point))
-        return exterior_event(grid_node, neighbors);
+        return exterior_event(grid_node);
 
-    for (int neighbor : neighbors) {
-        if (neighbor < 0) {
+    const auto ijk = structured_grid::index_3d(grid_, grid_node);
+    for (int direction = 0; direction < 6; ++direction) {
+        const int axis = direction / 2;
+        const int step = (direction % 2 == 0) ? -1 : 1;
+        const structured_grid::Index3D sample{
+            ijk.i + (axis == 0 ? step : 0),
+            ijk.j + (axis == 1 ? step : 0),
+            ijk.k + (axis == 2 ? step : 0)};
+        if (!structured_grid::is_valid_index(grid_, sample)) {
             throw std::runtime_error(
                 "edge patch stencil reaches the Cartesian outer boundary");
         }
+        const int neighbor = grid_.index(sample.i, sample.j, sample.k);
         if (physical_domain_labels_[neighbor]
             != options_.active_domain_label) {
             ++result.physical_interface_neighbors;
@@ -552,11 +575,11 @@ EdgePatchLaplacianResult3D EdgePatchSingularLaplacian3D::evaluate(
             EdgePatchLaplacianMethod3D::AnalyticPhysicalInterface;
         result.artificial_boundary_neighbors = 0;
         result.minus_laplacian = analytic_minus_laplacian(
-            center_point, neighbors, result.artificial_boundary_neighbors);
+            grid_node, result.artificial_boundary_neighbors);
     } else {
         result.method = EdgePatchLaplacianMethod3D::SevenPointStencil;
         result.minus_laplacian =
-            seven_point_minus_laplacian(grid_node, neighbors);
+            seven_point_minus_laplacian(grid_node);
     }
     result.rhs_correction = -result.minus_laplacian;
     return result;

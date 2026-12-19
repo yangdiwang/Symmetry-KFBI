@@ -59,12 +59,6 @@ static std::array<double, 3> dof_first(const CartesianGrid3D& g) {
         return {o[0],            o[1],            o[2]           };
     case DofLayout3D::CellCenter:
         return {o[0]+0.5*h[0],   o[1]+0.5*h[1],   o[2]+0.5*h[2]  };
-    case DofLayout3D::FaceX:
-        return {o[0],            o[1]+0.5*h[1],   o[2]+0.5*h[2]  };
-    case DofLayout3D::FaceY:
-        return {o[0]+0.5*h[0],   o[1],            o[2]+0.5*h[2]  };
-    case DofLayout3D::FaceZ:
-        return {o[0]+0.5*h[0],   o[1]+0.5*h[1],   o[2]           };
     }
     return {o[0], o[1], o[2]};
 }

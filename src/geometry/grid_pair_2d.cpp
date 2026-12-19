@@ -1,4 +1,5 @@
 #include "grid_pair_2d.hpp"
+#include "../grid/structured_grid_ops.hpp"
 #include "corner_patch_2d.hpp"
 #include "p2_curve_2d.hpp"
 #include "p2_projection_2d.hpp"
@@ -32,8 +33,6 @@ static std::array<double, 2> dof_first(const CartesianGrid2D& g) {
     switch (g.layout()) {
     case DofLayout2D::Node:       return {o[0],             o[1]            };
     case DofLayout2D::CellCenter: return {o[0] + 0.5*h[0],  o[1] + 0.5*h[1] };
-    case DofLayout2D::FaceX:      return {o[0],             o[1] + 0.5*h[1] };
-    case DofLayout2D::FaceY:      return {o[0] + 0.5*h[0],  o[1]            };
     }
     return {o[0], o[1]};
 }
@@ -636,10 +635,16 @@ static std::vector<int> build_p2_bfs_domain_labels(
     while (!queue.empty()) {
         const int n = queue.front();
         queue.pop_front();
-        const auto neighbors = grid.neighbors(n);
+        const auto center_ij = kfbim::structured_grid::index_2d(grid, n);
         for (int slot = 0; slot < 4; ++slot) {
-            const int nb = neighbors[static_cast<std::size_t>(slot)];
-            if (nb < 0 || labels[nb] >= 0 || edge_blocked(n, slot))
+            const int step = (slot % 2 == 0) ? -1 : 1;
+            const kfbim::structured_grid::Index2D sample_ij{
+                center_ij.i + (slot / 2 == 0 ? step : 0),
+                center_ij.j + (slot / 2 == 1 ? step : 0)};
+            if (!kfbim::structured_grid::is_valid_index(grid, sample_ij))
+                continue;
+            const int nb = grid.index(sample_ij.i, sample_ij.j);
+            if (labels[nb] >= 0 || edge_blocked(n, slot))
                 continue;
             labels[nb] = 0;
             queue.push_back(nb);
@@ -663,10 +668,16 @@ static std::vector<int> build_p2_bfs_domain_labels(
                 ++label_counts[seed_label[n]];
             }
 
-            const auto neighbors = grid.neighbors(n);
+            const auto center_ij = kfbim::structured_grid::index_2d(grid, n);
             for (int slot = 0; slot < 4; ++slot) {
-                const int nb = neighbors[static_cast<std::size_t>(slot)];
-                if (nb < 0 || labels[nb] != -1 || edge_blocked(n, slot))
+                const int step = (slot % 2 == 0) ? -1 : 1;
+                const kfbim::structured_grid::Index2D sample_ij{
+                    center_ij.i + (slot / 2 == 0 ? step : 0),
+                    center_ij.j + (slot / 2 == 1 ? step : 0)};
+                if (!kfbim::structured_grid::is_valid_index(grid, sample_ij))
+                    continue;
+                const int nb = grid.index(sample_ij.i, sample_ij.j);
+                if (labels[nb] != -1 || edge_blocked(n, slot))
                     continue;
                 labels[nb] = -2;
                 queue.push_back(nb);
@@ -1093,11 +1104,15 @@ GridPair2D::GridPair2D(const CartesianGrid2D& grid, const Interface2D& iface)
         std::vector<std::array<unsigned char, 4>> edge_barriers(
             static_cast<std::size_t>(N));
         for (int n = 0; n < N; ++n) {
-            const auto neighbors = grid.neighbors(n);
+            const auto center_ij = kfbim::structured_grid::index_2d(grid, n);
             for (const int slot : {1, 3}) {
-                const int nb = neighbors[static_cast<std::size_t>(slot)];
-                if (nb < 0)
+                const int step = (slot % 2 == 0) ? -1 : 1;
+                const kfbim::structured_grid::Index2D sample_ij{
+                    center_ij.i + (slot / 2 == 0 ? step : 0),
+                    center_ij.j + (slot / 2 == 1 ? step : 0)};
+                if (!kfbim::structured_grid::is_valid_index(grid, sample_ij))
                     continue;
+                const int nb = grid.index(sample_ij.i, sample_ij.j);
 
                 // Any grid edge hit by the interface has an endpoint within
                 // the center cache band.  Skipping far edges avoids invoking
@@ -1133,11 +1148,16 @@ GridPair2D::GridPair2D(const CartesianGrid2D& grid, const Interface2D& iface)
         // fail while building GridPair2D rather than applying a correction
         // polynomial at a fabricated crossing.
         for (int n = 0; n < N; ++n) {
-            const auto neighbors = grid.neighbors(n);
+            const auto center_ij = kfbim::structured_grid::index_2d(grid, n);
             for (const int slot : {1, 3}) {
-                const int nb = neighbors[static_cast<std::size_t>(slot)];
-                if (nb < 0
-                    || impl_->domain_label_vec[n]
+                const int step = (slot % 2 == 0) ? -1 : 1;
+                const kfbim::structured_grid::Index2D sample_ij{
+                    center_ij.i + (slot / 2 == 0 ? step : 0),
+                    center_ij.j + (slot / 2 == 1 ? step : 0)};
+                if (!kfbim::structured_grid::is_valid_index(grid, sample_ij))
+                    continue;
+                const int nb = grid.index(sample_ij.i, sample_ij.j);
+                if (impl_->domain_label_vec[n]
                            == impl_->domain_label_vec[nb]) {
                     continue;
                 }

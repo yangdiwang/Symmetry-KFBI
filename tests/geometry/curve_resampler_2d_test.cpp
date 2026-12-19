@@ -1,3 +1,4 @@
+#include "src/grid/structured_grid_ops.hpp"
 #include "src/geometry/curve_2d.hpp"
 #include "src/geometry/curve_resampler_2d.hpp"
 #include "src/geometry/grid_pair_2d.hpp"
@@ -537,11 +538,16 @@ void require_label_crossing_invariant(const kfbim::GridPair2D& pair)
     const auto& grid = pair.grid();
     int side_transition_edges = 0;
     for (int node = 0; node < grid.num_dofs(); ++node) {
-        const auto neighbors = grid.neighbors(node);
+        const auto center_ij = kfbim::structured_grid::index_2d(grid, node);
         for (const int slot : {1, 3}) {
-            const int neighbor = neighbors[static_cast<std::size_t>(slot)];
-            if (neighbor < 0
-                || pair.domain_label(node)
+            const int step = (slot % 2 == 0) ? -1 : 1;
+            const kfbim::structured_grid::Index2D sample_ij{
+                center_ij.i + (slot / 2 == 0 ? step : 0),
+                center_ij.j + (slot / 2 == 1 ? step : 0)};
+            if (!kfbim::structured_grid::is_valid_index(grid, sample_ij))
+                continue;
+            const int neighbor = grid.index(sample_ij.i, sample_ij.j);
+            if (pair.domain_label(node)
                        == pair.domain_label(neighbor)) {
                 continue;
             }

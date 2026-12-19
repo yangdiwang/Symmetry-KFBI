@@ -16,7 +16,6 @@ public:
     // ICartesianGrid2D interface
     int                   num_dofs()         const override;
     std::array<double, 2> coord(int idx)     const override;
-    std::array<int, 4>    neighbors(int idx) const override;
 
     // structured access for stencil builders and LocalCauchySolver
     std::array<double, 2> coord(int i, int j) const;

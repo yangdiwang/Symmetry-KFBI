@@ -36,18 +36,24 @@ native_grid_edge_event_correction_ops_3d(
         throw std::logic_error(
             "certified native grid-edge event has invalid signed geometry");
     }
-    const auto neighbor_slot = [&grid](int node, int neighbor) {
-        const auto neighbors = grid.neighbors(node);
-        for (int slot = 0; slot < 6; ++slot) {
-            if (neighbors[static_cast<std::size_t>(slot)] == neighbor)
-                return slot;
-        }
+    const auto first_ijk = structured_grid::index_3d(grid, first);
+    const auto second_ijk = structured_grid::index_3d(grid, second);
+    // Canonical endpoint ids increase, so the forward step is a positive axis.
+    int forward_slot;
+    if (second_ijk.i == first_ijk.i + 1
+        && second_ijk.j == first_ijk.j && second_ijk.k == first_ijk.k) {
+        forward_slot = 1;
+    } else if (second_ijk.j == first_ijk.j + 1
+               && second_ijk.i == first_ijk.i && second_ijk.k == first_ijk.k) {
+        forward_slot = 3;
+    } else if (second_ijk.k == first_ijk.k + 1
+               && second_ijk.i == first_ijk.i && second_ijk.j == first_ijk.j) {
+        forward_slot = 5;
+    } else {
         throw std::logic_error(
             "native grid-edge event endpoints are not Cartesian neighbors");
-    };
-
-    const int forward_slot = neighbor_slot(first, second);
-    const int reverse_slot = neighbor_slot(second, first);
+    }
+    const int reverse_slot = forward_slot - 1;
     LaplaceCrossingCorrectionOp forward;
     forward.kind = LaplaceCrossingKind::InterfaceJump;
     forward.rhs_node = first;

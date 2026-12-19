@@ -40,7 +40,6 @@ target_link_libraries(kfbim_core PUBLIC Eigen3::Eigen zfft)
 if(KFBIM_BUILD_3D)
     target_sources(kfbim_core PRIVATE
         grid/cartesian_grid_3d.cpp
-        grid/mac_grid_3d.cpp
         interface/interface_3d.cpp
         geometry/grid_pair_3d.cpp
         geometry/edge_patch_3d.cpp

@@ -49,41 +49,4 @@ public:
     virtual int method_order() const = 0;
 };
 
-// Stokes: fit() returns velocity + pressure polynomials together.
-// evaluate() returns the velocity correction (2- or 3-vector) at a point.
-// Pressure correction is only needed at the interface itself (for Interpolator).
-class IStokesLocalSolver2D {
-public:
-    virtual ~IStokesLocalSolver2D() = default;
-
-    virtual StokesLocalPoly2D fit(const StokesJumpData2D& jumps,
-                                  Eigen::Vector2d         iface_pt,
-                                  Eigen::Vector2d         normal) const = 0;
-
-    virtual Eigen::Vector2d eval_velocity(const StokesLocalPoly2D& poly,
-                                          Eigen::Vector2d          pt) const = 0;
-
-    virtual double eval_pressure(const StokesLocalPoly2D& poly,
-                                 Eigen::Vector2d          pt) const = 0;
-
-    virtual int method_order() const = 0;
-};
-
-class IStokesLocalSolver3D {
-public:
-    virtual ~IStokesLocalSolver3D() = default;
-
-    virtual StokesLocalPoly3D fit(const StokesJumpData3D& jumps,
-                                  Eigen::Vector3d         iface_pt,
-                                  Eigen::Vector3d         normal) const = 0;
-
-    virtual Eigen::Vector3d eval_velocity(const StokesLocalPoly3D& poly,
-                                          Eigen::Vector3d          pt) const = 0;
-
-    virtual double eval_pressure(const StokesLocalPoly3D& poly,
-                                 Eigen::Vector3d          pt) const = 0;
-
-    virtual int method_order() const = 0;
-};
-
 } // namespace kfbim

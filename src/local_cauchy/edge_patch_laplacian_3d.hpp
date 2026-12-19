@@ -144,15 +144,10 @@ private:
         const Eigen::Vector3d& point) const;
     [[nodiscard]] double jump_orientation() const;
     [[nodiscard]] double analytic_minus_laplacian(
-        const Eigen::Vector3d& center,
-        const std::array<int, 6>& neighbors,
+        int center,
         int& artificial_boundary_neighbors) const;
-    [[nodiscard]] double seven_point_minus_laplacian(
-        int center,
-        const std::array<int, 6>& neighbors) const;
-    [[nodiscard]] EdgePatchLaplacianResult3D exterior_event(
-        int center,
-        const std::array<int, 6>& neighbors) const;
+    [[nodiscard]] double seven_point_minus_laplacian(int center) const;
+    [[nodiscard]] EdgePatchLaplacianResult3D exterior_event(int center) const;
 
     const CartesianGrid3D& grid_;
     geometry3d::EdgePatch3D patch_;
